@@ -4,15 +4,22 @@ const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
 
-export async function apiGet(path, { signal } = {}) {
+async function request(path, { method = "GET", body, signal } = {}) {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
+  const headers = {};
+
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body) headers["Content-Type"] = "application/json";
+
   let response;
 
   try {
     response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
       signal,
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: body ? JSON.stringify(body) : undefined,
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;
@@ -20,13 +27,23 @@ export async function apiGet(path, { signal } = {}) {
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new Error(
-      typeof body?.detail === "string"
-        ? body.detail
-        : `Request to ${path} failed (${response.status}).`
-    );
+    const detail = (await response.json().catch(() => null))?.detail;
+
+    if (typeof detail === "string") throw new Error(detail);
+    if (Array.isArray(detail)) {
+      // Validation errors: name the field that failed.
+      throw new Error(detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join(". "));
+    }
+    throw new Error(`Request to ${path} failed (${response.status}).`);
   }
 
   return response.json();
+}
+
+export function apiGet(path, options) {
+  return request(path, options);
+}
+
+export function apiPut(path, body) {
+  return request(path, { method: "PUT", body });
 }

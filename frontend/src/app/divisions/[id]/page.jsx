@@ -4,12 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { apiGet } from "@/lib/api";
-import DetailList from "@/components/ui/DetailList";
+import { useWorkspace } from "@/components/providers/WorkspaceProvider";
+import EditableRecord from "@/components/ui/EditableRecord";
 import PageHeader from "@/components/ui/PageHeader";
+import { apiGet, apiPut } from "@/lib/api";
+
+const fields = [
+  { name: "name", label: "Name", required: true, minLength: 2, maxLength: 120 },
+  { name: "description", label: "Description", type: "textarea", maxLength: 500 },
+  { name: "is_active", label: "Active", type: "checkbox" },
+];
 
 export default function DivisionDetailsPage() {
   const { id } = useParams();
+  const { applyDivision } = useWorkspace();
   const [division, setDivision] = useState(null);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -27,6 +35,12 @@ export default function DivisionDetailsPage() {
 
     return () => controller.abort();
   }, [id, reloadKey]);
+
+  async function save(values) {
+    const updated = await apiPut(`/api/v1/divisions/${division.id}`, values);
+    setDivision(updated);
+    applyDivision(updated);
+  }
 
   return (
     <>
@@ -48,7 +62,7 @@ export default function DivisionDetailsPage() {
           </button>
         </div>
       ) : division ? (
-        <DetailList record={division} />
+        <EditableRecord key={division.id} record={division} fields={fields} onSave={save} />
       ) : (
         <p role="status" className="text-muted">Loading division...</p>
       )}

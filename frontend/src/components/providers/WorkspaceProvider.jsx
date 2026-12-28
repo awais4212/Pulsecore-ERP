@@ -68,6 +68,13 @@ export default function WorkspaceProvider({ children }) {
     }
   }
 
+  // Show a saved change everywhere without reloading the workspace.
+  function applyDivision(updated) {
+    setDivisions((list) =>
+      list.map((division) => (division.id === updated.id ? updated : division))
+    );
+  }
+
   const value = {
     organization,
     divisions,
@@ -75,6 +82,8 @@ export default function WorkspaceProvider({ children }) {
     selectedSlug: selectedDivision ? selectedDivision.slug : "all",
     visibleDivisions: selectedDivision ? [selectedDivision] : divisions,
     selectDivision,
+    applyOrganization: setOrganization,
+    applyDivision,
     loading,
     error,
     retry: () => setReloadKey((key) => key + 1),
