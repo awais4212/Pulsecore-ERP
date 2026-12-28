@@ -1,0 +1,2 @@
+ALTER TABLE public.user_profiles
+    ADD COLUMN IF NOT EXISTS is_org_admin BOOLEAN NOT NULL DEFAULT FALSE;

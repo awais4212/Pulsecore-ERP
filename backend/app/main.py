@@ -1,11 +1,10 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine
-from app.routers import organizations, divisions, roles
+from app.routers import organizations, divisions, roles, me
 
 app = FastAPI(
     title="PulseCore ERP API",
@@ -34,6 +33,11 @@ app.include_router(
 
 app.include_router(
     roles.router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    me.router,
     prefix="/api/v1",
 )
 
