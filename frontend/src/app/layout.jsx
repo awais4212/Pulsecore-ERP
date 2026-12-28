@@ -1,6 +1,6 @@
 import "./globals.css";
-import AppShell from "@/components/layout/AppShell";
-import WorkspaceProvider from "@/components/providers/WorkspaceProvider";
+import AuthGate from "@/components/layout/AuthGate";
+import AuthProvider from "@/components/providers/AuthProvider";
 
 export const metadata = {
   title: "PulseCore ERP",
@@ -11,9 +11,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <WorkspaceProvider>
-          <AppShell>{children}</AppShell>
-        </WorkspaceProvider>
+        <AuthProvider>
+          <AuthGate>{children}</AuthGate>
+        </AuthProvider>
       </body>
     </html>
   );
