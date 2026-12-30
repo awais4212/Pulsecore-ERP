@@ -3,21 +3,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, LayoutDashboard, Network } from "lucide-react";
+import { Building2, LayoutDashboard, Network, Users } from "lucide-react";
+import { useAuth } from "@/components/providers/AuthProvider";
 
-const sections = [
-  {
-    title: "Workspace",
-    links: [
-      { href: "/", label: "Overview", icon: LayoutDashboard },
-      { href: "/organization", label: "Organization", icon: Building2 },
-      { href: "/divisions", label: "Divisions", icon: Network },
-    ],
-  },
-];
+const workspace = {
+  title: "Workspace",
+  links: [
+    { href: "/", label: "Overview", icon: LayoutDashboard },
+    { href: "/organization", label: "Organization", icon: Building2 },
+    { href: "/divisions", label: "Divisions", icon: Network },
+  ],
+};
+
+const administration = {
+  title: "Administration",
+  links: [{ href: "/admin/users", label: "Users", icon: Users }],
+};
 
 export default function Sidebar({ onNavigate }) {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const sections = user?.is_org_admin ? [workspace, administration] : [workspace];
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-navy-900 px-4 py-6 text-slate-300">
@@ -39,7 +45,7 @@ export default function Sidebar({ onNavigate }) {
 
       <nav aria-label="Main">
         {sections.map((section) => (
-          <div key={section.title}>
+          <div key={section.title} className="mb-4">
             <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               {section.title}
             </p>

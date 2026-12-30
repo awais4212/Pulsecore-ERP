@@ -47,3 +47,7 @@ export function apiGet(path, options) {
 export function apiPut(path, body) {
   return request(path, { method: "PUT", body });
 }
+
+export function apiPost(path, body) {
+  return request(path, { method: "POST", body });
+}

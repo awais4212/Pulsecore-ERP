@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine
-from app.routers import organizations, divisions, roles, me
+from app.routers import organizations, divisions, roles, me, users
 
 app = FastAPI(
     title="PulseCore ERP API",
@@ -38,6 +38,11 @@ app.include_router(
 
 app.include_router(
     me.router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    users.router,
     prefix="/api/v1",
 )
 
