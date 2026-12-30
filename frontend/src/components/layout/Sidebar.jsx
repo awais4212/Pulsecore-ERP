@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, LayoutDashboard, Network, Users } from "lucide-react";
+import { Building2, Contact, LayoutDashboard, Network, Truck, Users } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 const workspace = {
@@ -15,6 +15,14 @@ const workspace = {
   ],
 };
 
+const business = {
+  title: "Business",
+  links: [
+    { href: "/clients", label: "Clients", icon: Contact },
+    { href: "/suppliers", label: "Suppliers", icon: Truck },
+  ],
+};
+
 const administration = {
   title: "Administration",
   links: [{ href: "/admin/users", label: "Users", icon: Users }],
@@ -23,7 +31,9 @@ const administration = {
 export default function Sidebar({ onNavigate }) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const sections = user?.is_org_admin ? [workspace, administration] : [workspace];
+  const sections = user?.is_org_admin
+    ? [workspace, business, administration]
+    : [workspace, business];
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-navy-900 px-4 py-6 text-slate-300">
